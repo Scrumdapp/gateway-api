@@ -40,6 +40,11 @@ class GatewayConfig {
                 .filter(utilFilters.blockActuatorRequests())
                 .filter(passportFilters.insertPassport())
 
+                .add(route("stomp")
+                    .route(path("/api/ws"), http())
+                    .before(uri(services.getUrl("stomp")))
+                    .build()
+                )
                 .add(route("checkpoints")
                     .route(path("/api/groups/{groupId}/sessions/**"), http())
                     .route(path("/api/groups/{groupId}/checkpoints/**"), http())
