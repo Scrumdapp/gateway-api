@@ -6,8 +6,8 @@ import com.scrumdapp.gateway.passports.PassportInvalidationFilter
 import org.springframework.cloud.gateway.server.mvc.filter.BeforeFilterFunctions.rewritePath
 import org.springframework.cloud.gateway.server.mvc.filter.BeforeFilterFunctions.uri
 import org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions.route
-import org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions
 import org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions.http
+import org.springframework.cloud.gateway.server.mvc.predicate.GatewayRequestPredicates.method
 import org.springframework.cloud.gateway.server.mvc.predicate.GatewayRequestPredicates.path
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -15,6 +15,9 @@ import org.springframework.http.HttpMethod
 import org.springframework.web.servlet.function.RouterFunction
 import org.springframework.web.servlet.function.ServerResponse
 
+private const val TRENDS_EXPORT_PREFIX = "/api/groups/{groupId}/trends/users/{userId}/export"
+private const val TRENDS_DOWNLOAD_PATH = "$TRENDS_EXPORT_PREFIX/{format:csv|pdf}"
+private const val TRENDS_EXPORT_DATES_PATH = "$TRENDS_EXPORT_PREFIX/dates"
 
 @Configuration
 class GatewayConfig {
@@ -23,6 +26,7 @@ class GatewayConfig {
     fun gatewayRoutes(
         passportFilters: PassportFilters,
         passportInvalidationFilter: PassportInvalidationFilter,
+        exportCache: ExportResponseCache,
         utilFilters: GatewayUtilityFilters,
         services: ServiceProperties
     ): RouterFunction<ServerResponse> {
@@ -38,6 +42,12 @@ class GatewayConfig {
                     .build()
                 )
                 .add(route("trends")
+                    .route(
+                        method(HttpMethod.GET, HttpMethod.HEAD)
+                            .and(path(TRENDS_DOWNLOAD_PATH)),
+                        exportCache.cache(http(), rateLimited = true)
+                    )
+                    .route(method(HttpMethod.GET).and(path(TRENDS_EXPORT_DATES_PATH)), exportCache.cache(http()))
                     .route(path("/api/trends/**"), http())
                     .route(path("/api/groups/{groupId}/trends/**"), http())
                     .before(uri(services.getUrl("trends")))
