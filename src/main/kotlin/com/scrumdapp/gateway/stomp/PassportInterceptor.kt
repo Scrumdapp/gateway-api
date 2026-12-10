@@ -26,7 +26,7 @@ class PassportInterceptor(
         wsHandler: WebSocketHandler,
         attributes: MutableMap<String, Any>
     ): Boolean {
-        var servletReq = request as ServletServerHttpRequest
+        val servletReq = request as ServletServerHttpRequest
         val session = servletReq.servletRequest.session
         val userId = session.getAttribute("userId") as? Long ?: return false
         val token = passportService.getPassportToken(userId)
