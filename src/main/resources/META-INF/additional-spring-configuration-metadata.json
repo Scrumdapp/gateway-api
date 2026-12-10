@@ -1,0 +1,8 @@
+{
+  "properties": [
+    {
+      "name": "gateway.allowed-origin",
+      "type": "java.lang.String",
+      "description": "The allowed origins for the WS connection, "
+  }
+] }

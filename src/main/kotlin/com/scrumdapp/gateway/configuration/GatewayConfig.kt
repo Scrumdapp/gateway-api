@@ -6,6 +6,7 @@ import com.scrumdapp.gateway.passports.PassportInvalidationFilter
 import org.springframework.cloud.gateway.server.mvc.filter.BeforeFilterFunctions.rewritePath
 import org.springframework.cloud.gateway.server.mvc.filter.BeforeFilterFunctions.uri
 import org.springframework.cloud.gateway.server.mvc.handler.GatewayRouterFunctions.route
+import org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions
 import org.springframework.cloud.gateway.server.mvc.handler.HandlerFunctions.http
 import org.springframework.cloud.gateway.server.mvc.predicate.GatewayRequestPredicates.path
 import org.springframework.context.annotation.Bean
@@ -21,25 +22,15 @@ class GatewayConfig {
     @Bean
     fun gatewayRoutes(
         passportFilters: PassportFilters,
+        passportInvalidationFilter: PassportInvalidationFilter,
         utilFilters: GatewayUtilityFilters,
         services: ServiceProperties
     ): RouterFunction<ServerResponse> {
-
-        // Endpoints registered here will cause any existing passport to be invalidated
-        val passportInvalidationFilter = PassportInvalidationFilter(
-            mapOf(
-                "/api/invites/{id}/accept" to listOf(HttpMethod.POST),
-                "/api/users/{id}" to listOf(HttpMethod.POST, HttpMethod.PATCH),
-                "/api/groups" to listOf(HttpMethod.POST),
-            ),
-        )
-
         val routes: RouterFunction<ServerResponse> =
             route()
                 .filter(passportInvalidationFilter.invalidatePassportCheck())
                 .filter(utilFilters.blockActuatorRequests())
                 .filter(passportFilters.insertPassport())
-
                 .add(route("checkpoints")
                     .route(path("/api/groups/{groupId}/sessions/**"), http())
                     .route(path("/api/groups/{groupId}/checkpoints/**"), http())
