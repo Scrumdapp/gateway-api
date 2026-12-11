@@ -35,7 +35,10 @@ class StompProxyHandler(
             clientSession.acceptedProtocol
                 ?.takeIf { it.isNotEmpty() }
                 ?.let { secWebSocketProtocol = listOf(it) }
+
             remove("cookie")
+            remove("Sec-WebSocket-Extensions")
+            remove("Origin")
         }
 
         val target = URI.create(

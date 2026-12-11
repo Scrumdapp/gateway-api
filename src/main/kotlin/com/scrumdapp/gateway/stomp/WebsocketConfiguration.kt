@@ -20,7 +20,7 @@ class WebSocketProxyConfig(
     override fun registerWebSocketHandlers(registry: WebSocketHandlerRegistry) {
         registry.addHandler(StompProxyHandler { services.getUrl("stomp") }, "/api/ws")
             .addInterceptors(passportInterceptor)
-            .setAllowedOriginPatterns(origin)
+            .setAllowedOrigins(origin)
     }
 
 }
