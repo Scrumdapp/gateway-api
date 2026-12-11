@@ -1,6 +1,5 @@
 package com.scrumdapp.gateway.passports
 
-import com.scrumdapp.gateway.configuration.EXPORT_ACCESS_CHECK_HEADER
 import com.scrumdapp.gateway.exceptions.NotAuthorizedException
 import org.springframework.http.HttpHeaders
 import org.springframework.stereotype.Component
@@ -28,7 +27,6 @@ class PassportFilters(
                 .headers {
                     // Session has been validated at this point in the chain
                     it.remove(HttpHeaders.COOKIE)
-                    it.remove(EXPORT_ACCESS_CHECK_HEADER)
                     it.setBearerAuth(token)
                 }
                 .build()
