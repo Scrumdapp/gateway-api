@@ -13,7 +13,7 @@ import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry
 class WebSocketProxyConfig(
     private val services: ServiceProperties,
     private val passportInterceptor: PassportInterceptor,
-    @Value("@{gateway.allowed-origin}")
+    @Value($$"${gateway.allowed-origin}")
     private val origin: String
 ) : WebSocketConfigurer {
 
